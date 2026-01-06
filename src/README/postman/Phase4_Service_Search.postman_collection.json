@@ -1,0 +1,480 @@
+{
+    "info": {
+        "name": "Phase 4: Service Search",
+        "description": "Customer-facing service search and discovery",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "Advanced Search",
+            "item": [
+                {
+                    "name": "Search All Services",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/search/services",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "search",
+                                "services"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Search with Text Query",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/search/services?q=ballroom",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "search",
+                                "services"
+                            ],
+                            "query": [
+                                {
+                                    "key": "q",
+                                    "value": "ballroom"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Search with Category Filter",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/search/services?category=hall",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "search",
+                                "services"
+                            ],
+                            "query": [
+                                {
+                                    "key": "category",
+                                    "value": "hall"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Search with City Filter",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/search/services?city=Bangalore",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "search",
+                                "services"
+                            ],
+                            "query": [
+                                {
+                                    "key": "city",
+                                    "value": "Bangalore"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Search with Price Range",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/search/services?minPrice=100000&maxPrice=200000",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "search",
+                                "services"
+                            ],
+                            "query": [
+                                {
+                                    "key": "minPrice",
+                                    "value": "100000"
+                                },
+                                {
+                                    "key": "maxPrice",
+                                    "value": "200000"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Search with All Filters",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/search/services?q=wedding&category=hall&city=Bangalore&minPrice=100000&maxPrice=200000&minCapacity=300&sortBy=rating&page=1&limit=10",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "search",
+                                "services"
+                            ],
+                            "query": [
+                                {
+                                    "key": "q",
+                                    "value": "wedding"
+                                },
+                                {
+                                    "key": "category",
+                                    "value": "hall"
+                                },
+                                {
+                                    "key": "city",
+                                    "value": "Bangalore"
+                                },
+                                {
+                                    "key": "minPrice",
+                                    "value": "100000"
+                                },
+                                {
+                                    "key": "maxPrice",
+                                    "value": "200000"
+                                },
+                                {
+                                    "key": "minCapacity",
+                                    "value": "300"
+                                },
+                                {
+                                    "key": "sortBy",
+                                    "value": "rating"
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "1"
+                                },
+                                {
+                                    "key": "limit",
+                                    "value": "10"
+                                }
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Sorting",
+            "item": [
+                {
+                    "name": "Sort by Price (Low to High)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/search/services?sortBy=price",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "search",
+                                "services"
+                            ],
+                            "query": [
+                                {
+                                    "key": "sortBy",
+                                    "value": "price"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Sort by Price (High to Low)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/search/services?sortBy=-price",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "search",
+                                "services"
+                            ],
+                            "query": [
+                                {
+                                    "key": "sortBy",
+                                    "value": "-price"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Sort by Rating",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/search/services?sortBy=rating",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "search",
+                                "services"
+                            ],
+                            "query": [
+                                {
+                                    "key": "sortBy",
+                                    "value": "rating"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Sort by Newest",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/search/services?sortBy=newest",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "search",
+                                "services"
+                            ],
+                            "query": [
+                                {
+                                    "key": "sortBy",
+                                    "value": "newest"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Sort by Popular",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/search/services?sortBy=popular",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "search",
+                                "services"
+                            ],
+                            "query": [
+                                {
+                                    "key": "sortBy",
+                                    "value": "popular"
+                                }
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Categories & Cities",
+            "item": [
+                {
+                    "name": "Get All Categories",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/search/categories",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "search",
+                                "categories"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Get All Cities",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/search/cities",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "search",
+                                "cities"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Get Services by Category",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/search/category/hall",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "search",
+                                "category",
+                                "hall"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Get Services by Category (with City)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/search/category/hall?city=Bangalore",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "search",
+                                "category",
+                                "hall"
+                            ],
+                            "query": [
+                                {
+                                    "key": "city",
+                                    "value": "Bangalore"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Get Services by City",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/search/city/Bangalore",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "search",
+                                "city",
+                                "Bangalore"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Get Services by City (with Category)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/search/city/Bangalore?category=catering",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "search",
+                                "city",
+                                "Bangalore"
+                            ],
+                            "query": [
+                                {
+                                    "key": "category",
+                                    "value": "catering"
+                                }
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Service Details",
+            "item": [
+                {
+                    "name": "Get Service Details",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/search/services/{{service_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "search",
+                                "services",
+                                "{{service_id}}"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Get Similar Services",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/search/services/{{service_id}}/similar?limit=5",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "search",
+                                "services",
+                                "{{service_id}}",
+                                "similar"
+                            ],
+                            "query": [
+                                {
+                                    "key": "limit",
+                                    "value": "5"
+                                }
+                            ]
+                        }
+                    }
+                }
+            ]
+        }
+    ],
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://localhost:5000/api",
+            "type": "string"
+        }
+    ]
+}

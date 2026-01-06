@@ -1,0 +1,286 @@
+{
+    "info": {
+        "name": "Phase 1: Authentication",
+        "description": "OTP-based authentication with role-based access control",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "Health Check",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/health",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "health"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "Send OTP",
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status is 200\", function () {",
+                            "    pm.response.to.have.status(200);",
+                            "});",
+                            "",
+                            "pm.test(\"Response has success message\", function () {",
+                            "    var jsonData = pm.response.json();",
+                            "    pm.expect(jsonData.success).to.eql(true);",
+                            "});"
+                        ]
+                    }
+                }
+            ],
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"phone\": \"{{vendor_phone}}\"\n}"
+                },
+                "url": {
+                    "raw": "{{base_url}}/auth/otp-send",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "auth",
+                        "otp-send"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "Verify OTP (Customer)",
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "var jsonData = pm.response.json();",
+                            "",
+                            "if (jsonData.success) {",
+                            "    pm.environment.set(\"customer_token\", jsonData.data.accessToken);",
+                            "    pm.environment.set(\"customer_refresh\", jsonData.data.refreshToken);",
+                            "}",
+                            "",
+                            "pm.test(\"Customer login successful\", function () {",
+                            "    pm.expect(jsonData.success).to.eql(true);",
+                            "    pm.expect(jsonData.data.user.role).to.eql(\"customer\");",
+                            "});"
+                        ]
+                    }
+                }
+            ],
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"phone\": \"9876543210\",\n  \"otp\": \"{{otp}}\",\n  \"role\": \"customer\"\n}"
+                },
+                "url": {
+                    "raw": "{{base_url}}/auth/otp-verify",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "auth",
+                        "otp-verify"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "Verify OTP (Vendor)",
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "var jsonData = pm.response.json();",
+                            "",
+                            "if (jsonData.success) {",
+                            "    pm.environment.set(\"vendor_token\", jsonData.data.accessToken);",
+                            "    pm.environment.set(\"vendor_refresh\", jsonData.data.refreshToken);",
+                            "    pm.environment.set(\"vendor_id\", jsonData.data.user.id);",
+                            "}",
+                            "",
+                            "pm.test(\"Vendor login successful\", function () {",
+                            "    pm.expect(jsonData.success).to.eql(true);",
+                            "    pm.expect(jsonData.data.user.role).to.eql(\"vendor\");",
+                            "});"
+                        ]
+                    }
+                }
+            ],
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"phone\": \"{{vendor_phone}}\",\n  \"otp\": \"{{otp}}\",\n  \"role\": \"vendor\"\n}"
+                },
+                "url": {
+                    "raw": "{{base_url}}/auth/otp-verify",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "auth",
+                        "otp-verify"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "Verify OTP (Admin)",
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "var jsonData = pm.response.json();",
+                            "",
+                            "if (jsonData.success) {",
+                            "    pm.environment.set(\"admin_token\", jsonData.data.accessToken);",
+                            "    pm.environment.set(\"admin_refresh\", jsonData.data.refreshToken);",
+                            "}",
+                            "",
+                            "pm.test(\"Admin login successful\", function () {",
+                            "    pm.expect(jsonData.success).to.eql(true);",
+                            "    pm.expect(jsonData.data.user.role).to.eql(\"admin\");",
+                            "});"
+                        ]
+                    }
+                }
+            ],
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"phone\": \"8888888888\",\n  \"otp\": \"{{otp}}\",\n  \"role\": \"admin\"\n}"
+                },
+                "url": {
+                    "raw": "{{base_url}}/auth/otp-verify",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "auth",
+                        "otp-verify"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "Get Current User",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{vendor_token}}"
+                    }
+                ],
+                "url": {
+                    "raw": "{{base_url}}/auth/me",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "auth",
+                        "me"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "Refresh Token",
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "var jsonData = pm.response.json();",
+                            "",
+                            "if (jsonData.success) {",
+                            "    pm.environment.set(\"vendor_token\", jsonData.data.accessToken);",
+                            "}"
+                        ]
+                    }
+                }
+            ],
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"refreshToken\": \"{{vendor_refresh}}\"\n}"
+                },
+                "url": {
+                    "raw": "{{base_url}}/auth/refresh",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "auth",
+                        "refresh"
+                    ]
+                }
+            }
+        }
+    ],
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://localhost:5000/api",
+            "type": "string"
+        },
+        {
+            "key": "vendor_phone",
+            "value": "9999999999",
+            "type": "string"
+        },
+        {
+            "key": "otp",
+            "value": "123456",
+            "type": "string"
+        }
+    ]
+}

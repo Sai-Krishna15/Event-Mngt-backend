@@ -1,0 +1,563 @@
+{
+    "info": {
+        "name": "EventHub Backend API",
+        "description": "Complete API collection for EventHub marketplace - Customer, Vendor, and Admin endpoints",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+        "_postman_id": "eventhub-backend-api-v2"
+    },
+    "item": [
+        {
+            "name": "Phase 1: Authentication",
+            "item": [
+                {
+                    "name": "Health Check",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/health",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "health"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Send OTP",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test(\"Status is 200\", function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "",
+                                    "pm.test(\"Response has success message\", function () {",
+                                    "    var jsonData = pm.response.json();",
+                                    "    pm.expect(jsonData.success).to.eql(true);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"phone\": \"{{vendor_phone}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/auth/otp-send",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "otp-send"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Verify OTP (Vendor)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "var jsonData = pm.response.json();",
+                                    "",
+                                    "if (jsonData.success) {",
+                                    "    pm.environment.set(\"vendor_token\", jsonData.data.accessToken);",
+                                    "    pm.environment.set(\"vendor_refresh\", jsonData.data.refreshToken);",
+                                    "    pm.environment.set(\"vendor_id\", jsonData.data.user.id);",
+                                    "}",
+                                    "",
+                                    "pm.test(\"Vendor login successful\", function () {",
+                                    "    pm.expect(jsonData.success).to.eql(true);",
+                                    "    pm.expect(jsonData.data.user.role).to.eql(\"vendor\");",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"phone\": \"{{vendor_phone}}\",\n  \"otp\": \"{{otp}}\",\n  \"role\": \"vendor\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/auth/otp-verify",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "otp-verify"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Get Current User",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{vendor_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/auth/me",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "me"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Refresh Token",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "var jsonData = pm.response.json();",
+                                    "",
+                                    "if (jsonData.success) {",
+                                    "    pm.environment.set(\"vendor_token\", jsonData.data.accessToken);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"refreshToken\": \"{{vendor_refresh}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/auth/refresh",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "refresh"
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Phase 3: Vendor APIs",
+            "item": [
+                {
+                    "name": "Vendor Profile",
+                    "item": [
+                        {
+                            "name": "Create/Update Vendor Profile",
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "exec": [
+                                            "var jsonData = pm.response.json();",
+                                            "",
+                                            "if (jsonData.success && jsonData.data) {",
+                                            "    pm.environment.set(\"vendor_profile_id\", jsonData.data._id);",
+                                            "}",
+                                            "",
+                                            "pm.test(\"Profile created/updated successfully\", function () {",
+                                            "    pm.expect(jsonData.success).to.eql(true);",
+                                            "});"
+                                        ]
+                                    }
+                                }
+                            ],
+                            "request": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Authorization",
+                                        "value": "Bearer {{vendor_token}}"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"businessName\": \"Elite Events & Catering\",\n  \"gstin\": \"29ABCDE1234F1Z5\",\n  \"pan\": \"ABCDE1234F\",\n  \"bankDetails\": {\n    \"accountNumber\": \"1234567890\",\n    \"ifscCode\": \"HDFC0001234\",\n    \"accountHolderName\": \"Elite Events Pvt Ltd\",\n    \"bankName\": \"HDFC Bank\"\n  },\n  \"address\": {\n    \"street\": \"123 MG Road\",\n    \"city\": \"Bangalore\",\n    \"state\": \"Karnataka\",\n    \"pincode\": \"560001\"\n  },\n  \"contactEmail\": \"contact@eliteevents.com\"\n}"
+                                },
+                                "url": {
+                                    "raw": "{{base_url}}/vendor/profile",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "vendor",
+                                        "profile"
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "name": "Get My Profile",
+                            "request": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Authorization",
+                                        "value": "Bearer {{vendor_token}}"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/vendor/profile",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "vendor",
+                                        "profile"
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "name": "Get Profile By ID (Public)",
+                            "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{base_url}}/vendor/profile/{{vendor_profile_id}}",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "vendor",
+                                        "profile",
+                                        "{{vendor_profile_id}}"
+                                    ]
+                                }
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Services",
+                    "item": [
+                        {
+                            "name": "Create Service",
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "exec": [
+                                            "var jsonData = pm.response.json();",
+                                            "",
+                                            "if (jsonData.success && jsonData.data) {",
+                                            "    pm.environment.set(\"service_id\", jsonData.data._id);",
+                                            "}",
+                                            "",
+                                            "pm.test(\"Service created successfully\", function () {",
+                                            "    pm.expect(jsonData.success).to.eql(true);",
+                                            "});"
+                                        ]
+                                    }
+                                }
+                            ],
+                            "request": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Authorization",
+                                        "value": "Bearer {{vendor_token}}"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"category\": \"hall\",\n  \"name\": \"Grand Ballroom - 500 Capacity\",\n  \"description\": \"Luxurious ballroom perfect for weddings and corporate events. Features crystal chandeliers, premium sound system, and elegant decor.\",\n  \"priceType\": \"fixed\",\n  \"basePrice\": 150000,\n  \"photos\": [\n    \"https://example.com/hall1.jpg\",\n    \"https://example.com/hall2.jpg\"\n  ],\n  \"capacity\": 500,\n  \"packageDetails\": {\n    \"includes\": [\"AC\", \"Sound System\", \"Lighting\", \"Parking\"],\n    \"duration\": \"8 hours\"\n  },\n  \"city\": \"Bangalore\"\n}"
+                                },
+                                "url": {
+                                    "raw": "{{base_url}}/vendor/services",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "vendor",
+                                        "services"
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "name": "Get My Services",
+                            "request": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Authorization",
+                                        "value": "Bearer {{vendor_token}}"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/vendor/services",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "vendor",
+                                        "services"
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "name": "Get Service By ID",
+                            "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{base_url}}/vendor/services/{{service_id}}",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "vendor",
+                                        "services",
+                                        "{{service_id}}"
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "name": "Update Service",
+                            "request": {
+                                "method": "PUT",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Authorization",
+                                        "value": "Bearer {{vendor_token}}"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"basePrice\": 175000,\n  \"description\": \"Updated: Luxurious ballroom with new premium amenities\"\n}"
+                                },
+                                "url": {
+                                    "raw": "{{base_url}}/vendor/services/{{service_id}}",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "vendor",
+                                        "services",
+                                        "{{service_id}}"
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "name": "Delete Service",
+                            "request": {
+                                "method": "DELETE",
+                                "header": [
+                                    {
+                                        "key": "Authorization",
+                                        "value": "Bearer {{vendor_token}}"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/vendor/services/{{service_id}}",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "vendor",
+                                        "services",
+                                        "{{service_id}}"
+                                    ]
+                                }
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Availability",
+                    "item": [
+                        {
+                            "name": "Set Availability",
+                            "request": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Authorization",
+                                        "value": "Bearer {{vendor_token}}"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"serviceId\": \"{{service_id}}\",\n  \"date\": \"2025-01-15\",\n  \"isFullDayService\": true,\n  \"slots\": [\n    {\n      \"startTime\": \"09:00\",\n      \"endTime\": \"17:00\",\n      \"status\": \"available\"\n    }\n  ]\n}"
+                                },
+                                "url": {
+                                    "raw": "{{base_url}}/vendor/availability",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "vendor",
+                                        "availability"
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "name": "Bulk Set Availability",
+                            "request": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Authorization",
+                                        "value": "Bearer {{vendor_token}}"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"serviceId\": \"{{service_id}}\",\n  \"dates\": [\n    \"2025-01-20\",\n    \"2025-01-21\",\n    \"2025-01-22\"\n  ],\n  \"isFullDayService\": true,\n  \"slots\": []\n}"
+                                },
+                                "url": {
+                                    "raw": "{{base_url}}/vendor/availability/bulk",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "vendor",
+                                        "availability",
+                                        "bulk"
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "name": "Get Availability (Single Date)",
+                            "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{base_url}}/vendor/availability/{{service_id}}?date=2025-01-15",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "vendor",
+                                        "availability",
+                                        "{{service_id}}"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "date",
+                                            "value": "2025-01-15"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "name": "Get Availability (Date Range)",
+                            "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{base_url}}/vendor/availability/{{service_id}}?startDate=2025-01-15&endDate=2025-01-31",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "vendor",
+                                        "availability",
+                                        "{{service_id}}"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "startDate",
+                                            "value": "2025-01-15"
+                                        },
+                                        {
+                                            "key": "endDate",
+                                            "value": "2025-01-31"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://localhost:5000/api",
+            "type": "string"
+        },
+        {
+            "key": "vendor_phone",
+            "value": "9999999999",
+            "type": "string"
+        },
+        {
+            "key": "otp",
+            "value": "123456",
+            "type": "string"
+        }
+    ]
+}
